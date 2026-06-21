@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raja Mobile Store - AI-Based Device Recommender & Sales Predictor</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background glow gradients -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <i class="fa-solid fa-microchip nav-logo-icon"></i>
+                <span class="brand-name">Raja <span class="accent-text">Mobile Store</span></span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-link active" data-tab="store-tab">
+                    <i class="fa-solid fa-store"></i> Store
+                </button>
+                <button class="nav-link" data-tab="recommend-tab">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommender
+                </button>
+                <button class="nav-link" data-tab="compare-tab">
+                    <i class="fa-solid fa-scale-balanced"></i> Comparison <span class="badge" id="compare-badge">0</span>
+                </button>
+                <button class="nav-link" data-tab="analytics-tab">
+                    <i class="fa-solid fa-chart-line"></i> Analytics Dashboard
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="content-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Raja Mobile Store</h1>
+            <p class="hero-subtitle">AI-Based Smart Device Recommendation and Sales Prediction System</p>
+        </section>
+
+        <!-- ================= STORE TAB ================= -->
+        <div id="store-tab" class="tab-pane active">
+            <div class="store-layout">
+                <!-- Filters Sidebar -->
+                <aside class="sidebar-filters glass-card">
+                    <h3 class="sidebar-title"><i class="fa-solid fa-sliders"></i> Filter Products</h3>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">Search</label>
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="search-input" placeholder="Search brand or model...">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Category</label>
+                        <div class="category-buttons">
+                            <button class="cat-btn active" data-category="all">All Devices</button>
+                            <button class="cat-btn" data-category="smartphone">Smartphones</button>
+                            <button class="cat-btn" data-category="headphone">Headphones</button>
+                            <button class="cat-btn" data-category="smartwatch">Smart Watches</button>
+                            <button class="cat-btn" data-category="charger">Chargers</button>
+                            <button class="cat-btn" data-category="accessory">Accessories</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Max Budget (Price)</label>
+                        <div class="price-slider-container">
+                            <input type="range" id="price-slider" min="10" max="1500" step="10" value="1500">
+                            <div class="price-values">
+                                <span>$10</span>
+                                <span class="current-price-val" id="price-val">$1500</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Minimum Rating</label>
+                        <div class="rating-selector">
+                            <button class="rating-btn active" data-rating="0">Any</button>
+                            <button class="rating-btn" data-rating="4">4.0+ <i class="fa-solid fa-star text-gold"></i></button>
+                            <button class="rating-btn" data-rating="4.5">4.5+ <i class="fa-solid fa-star text-gold"></i></button>
+                        </div>
+                    </div>
+
+                    <button id="clear-filters-btn" class="btn btn-secondary w-full">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                    </button>
+                </aside>
+
+                <!-- Products Grid -->
+                <section class="products-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fa-solid fa-laptop-code"></i> Device Catalog</h2>
+                        <span class="results-count" id="results-count">Showing all products</span>
+                    </div>
+                    <div class="products-grid" id="products-grid">
+                        <!-- Product Cards dynamically loaded here -->
+                        <div class="loading-spinner">
+                            <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                            <p>Loading catalog...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ================= AI RECOMMENDER TAB ================= -->
+        <div id="recommend-tab" class="tab-pane">
+            <div class="recommend-container">
+                <div class="recommend-form-wrapper glass-card">
+                    <h2 class="form-title"><i class="fa-solid fa-wand-magic-sparkles text-glow"></i> Find Your Perfect Device</h2>
+                    <p class="form-desc">Provide your target parameters, and our AI recommender engine will process candidate parameters and output ideal devices sorted by matching scores.</p>
+                    
+                    <form id="recommendation-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="rec-category" class="form-label">What category are you looking for?</label>
+                                <select id="rec-category" class="form-control" required>
+                                    <option value="smartphone">Smartphone</option>
+                                    <option value="headphone">Bluetooth Headphones / Earbuds</option>
+                                    <option value="smartwatch">Smart Watch</option>
+                                    <option value="charger">Charger</option>
+                                    <option value="accessory">Accessory (Power Banks, Cases)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rec-price" class="form-label">Maximum Budget (USD)</label>
+                                <div class="price-input-wrapper">
+                                    <span class="currency-symbol">$</span>
+                                    <input type="number" id="rec-price" class="form-control pad-left" min="10" max="2500" value="500" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label class="form-label">What is your primary requirement / priority?</label>
+                                <div class="priority-cards">
+                                    <label class="priority-card">
+                                        <input type="radio" name="rec-priority" value="budget" checked>
+                                        <div class="card-content">
+                                            <i class="fa-solid fa-tags priority-icon"></i>
+                                            <div class="priority-name">Best Value</div>
+                                            <div class="priority-sub">Price/Performance balance</div>
+                                        </div>
+                                    </label>
+                                    <label class="priority-card">
+                                        <input type="radio" name="rec-priority" value="performance">
+                                        <div class="card-content">
+                                            <i class="fa-solid fa-bolt priority-icon"></i>
+                                            <div class="priority-name">Maximum Power</div>
+                                            <div class="priority-sub">Top-tier specifications</div>
+                                        </div>
+                                    </label>
+                                    <label class="priority-card">
+                                        <input type="radio" name="rec-priority" value="battery">
+                                        <div class="card-content">
+                                            <i class="fa-solid fa-battery-three-quarters priority-icon"></i>
+                                            <div class="priority-name">Long Battery Life</div>
+                                            <div class="priority-sub">Maximum usage hours</div>
+                                        </div>
+                                    </label>
+                                    <label class="priority-card">
+                                        <input type="radio" name="rec-priority" value="rating">
+                                        <div class="card-content">
+                                            <i class="fa-solid fa-face-smile priority-icon"></i>
+                                            <div class="priority-name">Highly Rated</div>
+                                            <div class="priority-sub">Top user satisfaction ratings</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="rec-brand" class="form-label">Brand Preference (Optional)</label>
+                                <input type="text" id="rec-brand" class="form-control" placeholder="e.g., Apple, Samsung, Sony, Anker...">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-submit-rec">
+                            <i class="fa-solid fa-circle-nodes"></i> Analyze & Recommend
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Recommendation Results -->
+                <div class="recommend-results" id="recommend-results-container">
+                    <div class="no-results glass-card">
+                        <i class="fa-solid fa-robot robo-placeholder-icon"></i>
+                        <h3>Recommendation System Ready</h3>
+                        <p>Fill out the questionnaire above to let our machine learning models calculate matching scores and return recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= COMPARISON STUDIO TAB ================= -->
+        <div id="compare-tab" class="tab-pane">
+            <div class="compare-container">
+                <div class="glass-card full-width padding-2">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-scale-balanced text-glow"></i> Product Comparison Studio</h2>
+                        <button id="clear-compare-btn" class="btn btn-secondary">
+                            <i class="fa-solid fa-trash"></i> Clear Comparison List
+                        </button>
+                    </div>
+                    <p class="section-desc">Select products by checking their "Compare" checkboxes in the Store Catalog to compare their features and see the AI highlight the absolute winner.</p>
+                    
+                    <div id="compare-content" class="compare-table-wrapper">
+                        <!-- Dynamic compare matrix generated here -->
+                        <div class="empty-compare-state">
+                            <i class="fa-solid fa-code-compare empty-icon"></i>
+                            <h3>No Products Checked for Comparison</h3>
+                            <p>Go back to the <strong>Store</strong>, check "Compare" on 2 or more devices, and return here to compare specs side-by-side.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ANALYTICS DASHBOARD ================= -->
+        <div id="analytics-tab" class="tab-pane">
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper color-indigo">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-total-sales">-</div>
+                        <div class="stat-label">Total Units Sold (24M)</div>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper color-green">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-total-revenue">-</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper color-orange">
+                        <i class="fa-solid fa-thumbs-up"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-sentiment-pct">-</div>
+                        <div class="stat-label">Positive Sentiments Pct</div>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon-wrapper color-red">
+                        <i class="fa-solid fa-message"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-total-reviews">-</div>
+                        <div class="stat-label">Reviews Analyzed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Charts -->
+            <div class="charts-layout">
+                <!-- Matplotlib Charts (Python Generated) -->
+                <div class="chart-box glass-card">
+                    <h3 class="chart-box-title"><i class="fa-solid fa-chart-bar text-indigo"></i> Python Matplotlib: Category Performance</h3>
+                    <div class="chart-img-container">
+                        <img id="matplotlib-perf-chart" src="" alt="Matplotlib Performance Chart" class="analytics-chart-img">
+                    </div>
+                </div>
+
+                <div class="chart-box glass-card">
+                    <h3 class="chart-box-title"><i class="fa-solid fa-chart-line text-emerald"></i> Python Matplotlib: Category Sales Trends</h3>
+                    <div class="chart-img-container">
+                        <img id="matplotlib-sales-chart" src="" alt="Matplotlib Sales Chart" class="analytics-chart-img">
+                    </div>
+                </div>
+
+                <!-- Client Side Chart.js Charts -->
+                <div class="chart-box glass-card">
+                    <h3 class="chart-box-title"><i class="fa-solid fa-pie-chart text-orange"></i> Category Revenue Contribution (Chart.js)</h3>
+                    <div class="chart-canvas-container">
+                        <canvas id="chartjs-revenue-pie"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-box glass-card">
+                    <h3 class="chart-box-title"><i class="fa-solid fa-gauge text-violet"></i> Price vs. Performance Efficiency (Chart.js)</h3>
+                    <div class="chart-canvas-container">
+                        <canvas id="chartjs-efficiency-scatter"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Performance Table -->
+            <div class="glass-card margin-top-2 padding-2">
+                <h3 class="table-title"><i class="fa-solid fa-list-check"></i> Category Performance Matrix</h3>
+                <div class="responsive-table-container">
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Products Count</th>
+                                <th>Avg Price</th>
+                                <th>Avg Rating</th>
+                                <th>Avg Performance</th>
+                                <th>Total Units Sold</th>
+                                <th>Total Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analytics-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= DYNAMIC PRODUCT ANALYSIS MODAL ================= -->
+    <div id="analysis-modal" class="modal-overlay">
+        <div class="modal-card glass-card">
+            <button class="modal-close-btn" id="modal-close">&times;</button>
+            
+            <div class="modal-header-content">
+                <div class="modal-title-row">
+                    <span class="modal-category-badge" id="modal-category">Category</span>
+                    <h2 class="modal-title" id="modal-product-name">Product Name</h2>
+                    <div class="modal-brand-price">
+                        <span class="modal-brand" id="modal-brand">Brand</span> &bull; 
+                        <span class="modal-price" id="modal-price">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body-scroll">
+                <div class="modal-grid">
+                    <!-- Column 1: Specs and Sentiment Breakdown -->
+                    <div class="modal-col">
+                        <div class="info-block">
+                            <h3 class="block-title"><i class="fa-solid fa-microchip text-indigo"></i> Specifications</h3>
+                            <ul class="specs-list" id="modal-specs-list">
+                                <!-- Dynamic specs -->
+                            </ul>
+                            <div class="core-metrics-row">
+                                <div class="core-metric-box">
+                                    <div class="metric-val" id="modal-metric-battery">-</div>
+                                    <div class="metric-lbl">Battery (Hrs)</div>
+                                </div>
+                                <div class="core-metric-box">
+                                    <div class="metric-val" id="modal-metric-perf">-</div>
+                                    <div class="metric-lbl">Performance Score</div>
+                                </div>
+                                <div class="core-metric-box">
+                                    <div class="metric-val" id="modal-metric-rating">-</div>
+                                    <div class="metric-lbl">Stars Rating</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review Sentiment analysis -->
+                        <div class="info-block">
+                            <h3 class="block-title"><i class="fa-solid fa-face-smile text-emerald"></i> AI Sentiment Analysis</h3>
+                            <div class="sentiment-summary-layout">
+                                <div class="sentiment-donut-box">
+                                    <canvas id="modal-sentiment-chart" width="120" height="120"></canvas>
+                                </div>
+                                <div class="sentiment-details-box">
+                                    <div class="sent-detail-row">
+                                        <span class="sent-lbl"><i class="fa-solid fa-face-laugh text-green"></i> Positive:</span>
+                                        <span class="sent-val font-bold" id="modal-sent-pos">0%</span>
+                                    </div>
+                                    <div class="sent-detail-row">
+                                        <span class="sent-lbl"><i class="fa-solid fa-face-meh text-gray"></i> Neutral:</span>
+                                        <span class="sent-val font-bold" id="modal-sent-neu">0%</span>
+                                    </div>
+                                    <div class="sent-detail-row">
+                                        <span class="sent-lbl"><i class="fa-solid fa-face-sad-tear text-red"></i> Negative:</span>
+                                        <span class="sent-val font-bold" id="modal-sent-neg">0%</span>
+                                    </div>
+                                    <div class="sent-detail-row divider">
+                                        <span class="sent-lbl">Sentiment Score:</span>
+                                        <span class="sent-val font-bold" id="modal-sent-score">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Sales Forecast & Customer Reviews -->
+                    <div class="modal-col">
+                        <!-- Sales prediction regression chart -->
+                        <div class="info-block">
+                            <h3 class="block-title"><i class="fa-solid fa-chart-line text-violet"></i> ML Sales Trend & 6M Forecast</h3>
+                            <div class="sales-chart-container">
+                                <canvas id="modal-sales-forecast-chart"></canvas>
+                            </div>
+                            <div class="regression-info" id="modal-regression-info">
+                                Regression stats loading...
+                            </div>
+                        </div>
+
+                        <!-- Customer Reviews List -->
+                        <div class="info-block">
+                            <h3 class="block-title"><i class="fa-solid fa-message text-indigo"></i> Customer Reviews</h3>
+                            <div class="reviews-list-container" id="modal-reviews-list">
+                                <!-- Dynamic reviews -->
+                            </div>
+                            
+                            <!-- Add Review Form -->
+                            <div class="add-review-wrapper">
+                                <h4>Add Your Review</h4>
+                                <form id="add-review-form">
+                                    <input type="hidden" id="review-product-id">
+                                    <div class="review-form-row">
+                                        <input type="text" id="review-name" class="form-control text-sm" placeholder="Your Name" required>
+                                    </div>
+                                    <div class="review-form-row">
+                                        <textarea id="review-text" class="form-control text-sm" rows="2" placeholder="Write your review... The AI will analyze sentiment in real-time." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm w-full">
+                                        <i class="fa-solid fa-paper-plane"></i> Submit & Analyze Review
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 Raja Mobile Store. Built with Flask, SQLite, Scikit-Learn, and Chart.js.</p>
+        </div>
+    </footer>
+    
+    <!-- Platform Logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

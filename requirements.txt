@@ -1,0 +1,7 @@
+flask
+flask-sqlalchemy
+pandas
+numpy
+matplotlib
+scikit-learn
+python-dotenv
